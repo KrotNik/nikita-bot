@@ -1,12 +1,6 @@
-# Built by the ladder from the repository root: docker build -t nikita-bot .
-FROM golang:1.26 AS build
-WORKDIR /src
-COPY go.mod go.sum ./
-RUN go mod download
-COPY *.go ./
-RUN CGO_ENABLED=0 go build -o /agent .
-
+# The ladder builds this from the repository root and runs it with no
+# arguments: the agent reads ARENA_HOST, ARENA_GAME_ID and ARENA_NAME, plays
+# one game and exits. `agent` is a prebuilt static linux/amd64 binary.
 FROM gcr.io/distroless/static-debian12:nonroot
-COPY --from=build /agent /agent
-# Reads ARENA_HOST, ARENA_GAME_ID and ARENA_NAME from the environment
+COPY --chmod=755 agent /agent
 ENTRYPOINT ["/agent"]
